@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Custom blipScript Editor</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1e1e1e;
+            font-family: sans-serif;
+        }
+        h1 {
+            color: white;
+            padding: 10px 20px;
+            margin: 0;
+            font-size: 1.2rem;
+            background-color: #2d2d2d;
+        }
+        /* The container where the code editor will load */
+        #editor-container {
+            width: 100%;
+            height: calc(100% - 44px);
+        }
+    </style>
+    <!-- Load the Monaco Editor setup scripts from a free CDN -->
+    <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+    <h1>blipScript Online Editor</h1>
+    <div id="editor-container"></div>
+
+    <script type="module">
+        // Import your custom highlighter object directly
+        import blipScriptRules from './blipScript.js';
+
+        // Point the loader script to Monaco's online assets
+        require.config({ paths: { 'vs': 'https://cloudflare.com' } });
+
+        require(['vs/editor/editor.main'], function() {
+            
+            // 1. Tell Monaco your new language exists
+            monaco.languages.register({ id: 'blipScript' });
+
+            // 2. Feed your syntax rules into Monaco
+            monaco.languages.setMonarchTokensProvider('blipScript', blipScriptRules);
+
+            // 3. Your custom sample text
+            const startingCode = `# Welcome to the blipScript editor!\n\nsprite.create("cat")\nsprite.img("cat", "image.png")\n\nrepeat until (1 == 0) {\n    sprite.setx("cat", mouse.x)\n    sprite.sety("cat", mouse.y)\n}`;
+
+            // 4. Fire up the editor inside our HTML div container
+            const editor = monaco.editor.create(document.getElementById('editor-container'), {
+                value: startingCode,
+                language: 'blipScript', // Set it to load your rules
+                theme: 'vs-dark',       // Use dark mode
+                automaticLayout: true   // Auto-adjust size if window changes
+            });
+        });
+    </script>
+</body>
+</html>
