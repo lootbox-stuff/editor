@@ -513,7 +513,7 @@ class Blocks extends React.Component {
         this.hackatimePendingAdditions = 0;
         this.hackatimePendingDeletions = 0;
         this.hackatimeLastHeartbeat = Date.now();
-        const project = `PenguinMod-${this.props.projectId}`;
+        const project = (this.props.projectTitle || `PenguinMod-${this.props.projectId}`).trim();
         const heartbeat = {
             entity: `${project}/scripts`,
             type: 'file',
@@ -521,6 +521,7 @@ class Blocks extends React.Component {
             language: 'Blockly',
             project,
             editor: 'PenguinMod',
+            user_agent: 'wakatime/1.0.0 (web) PenguinMod/1.0.0',
             category: 'coding',
             is_write: true,
             line_additions: additions,
@@ -1034,6 +1035,7 @@ Blocks.propTypes = {
     onOpenCustomExtensionModal: PropTypes.func,
     onRequestCloseCustomProcedures: PropTypes.func,
     onRequestCloseExtensionLibrary: PropTypes.func,
+    projectTitle: PropTypes.string,
     options: PropTypes.shape({
         media: PropTypes.string,
         zoom: PropTypes.shape({
@@ -1117,7 +1119,8 @@ const mapStateToProps = state => ({
     workspaceMetrics: state.scratchGui.workspaceMetrics,
     isLiveTest: state.scratchGui.vm.isLiveTest,
     isFullScreen: state.scratchGui.mode.isFullScreen,
-    projectId: state.scratchGui.projectState.projectId
+    projectId: state.scratchGui.projectState.projectId,
+    projectTitle: state.scratchGui.projectTitle
 });
 
 const mapDispatchToProps = dispatch => ({
