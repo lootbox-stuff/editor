@@ -30,11 +30,8 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install pnpm
-        run: npm install -g pnpm@6
-
       - name: Install dependencies
-        run: pnpm install --shamefully-hoist
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund
 
       - name: Build editor
         run: npx webpack --bail
