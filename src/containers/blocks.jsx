@@ -142,7 +142,8 @@ class Blocks extends React.Component {
             'handleFieldBoxChange',
             'handleHackatimeWorkspaceChange',
             'handleHackatimeKeyChange',
-            'handleHackatimeToggle'
+            'handleHackatimeToggle',
+            'handleHackatimeSettingsChange'
         ]);
         this.ScratchBlocks.prompt = this.handlePromptStart;
         this.ScratchBlocks.customPrompt = this.handleCustomPrompt;
@@ -165,6 +166,7 @@ class Blocks extends React.Component {
         this.customModalRefs = new Map();
     }
     componentDidMount () {
+        window.addEventListener('pm:hackatime-settings-change', this.handleHackatimeSettingsChange);
         this.props.vm.setCompilerOptions({
             warpTimer: true
         });
@@ -312,6 +314,7 @@ class Blocks extends React.Component {
         }
     }
     componentWillUnmount () {
+        window.removeEventListener('pm:hackatime-settings-change', this.handleHackatimeSettingsChange);
         this.detachVM();
         clearTimeout(this.hackatimeHeartbeatTimer);
         this.workspace.dispose();
@@ -414,6 +417,24 @@ class Blocks extends React.Component {
         this.props.vm.removeListener('PERIPHERAL_DISCONNECTED', this.handleStatusButtonUpdate);
     }
 
+    handleHackatimeSettingsChange (event) {
+        const detail = event && event.detail ? event.detail : {};
+        const apiKey = detail.apiKey || '';
+        const enabled = Boolean(detail.enabled && apiKey &&
+            this.props.projectId !== null && this.props.projectId !== undefined);
+        this.setState({
+            hackatimeApiKey: apiKey,
+            hackatimeEnabled: enabled,
+            hackatimeStatus: enabled ? 'Tracking enabled for this project.' : 'Tracking paused.'
+        });
+        if (!enabled) {
+            clearTimeout(this.hackatimeHeartbeatTimer);
+            this.hackatimeHeartbeatTimer = null;
+            this.hackatimePendingAdditions = 0;
+            this.hackatimePendingDeletions = 0;
+        }
+    }
+
     loadHackatimeProjectSetting () {
         clearTimeout(this.hackatimeHeartbeatTimer);
         this.hackatimeHeartbeatTimer = null;
@@ -421,7 +442,7 @@ class Blocks extends React.Component {
         this.hackatimePendingDeletions = 0;
         const projectId = this.props.projectId;
         const enabled = projectId !== null && projectId !== undefined &&
-            localStorage.getItem(`pm:hackatime:enabled:${projectId}`) === 'true';
+            localStorage.getItem('pm:hackatime:enabled') === 'true';
         this.setState({
             hackatimeEnabled: enabled,
             hackatimeStatus: enabled ? 'Enabled for this project.' : 'Disabled for this project.'
@@ -935,14 +956,6 @@ class Blocks extends React.Component {
         /* eslint-enable no-unused-vars */
         return (
             <React.Fragment>
-                <div style={{padding: '6px 10px', background: '#f3f6f8', borderBottom: '1px solid #d9e0e5', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '12px'}}>
-                    <strong>Hackatime</strong>
-                    <input aria-label="Hackatime API key" type="password" placeholder="Hackatime API key" value={this.state.hackatimeApiKey} onChange={this.handleHackatimeKeyChange} style={{width: '190px', padding: '5px', border: '1px solid #c7d0d8', borderRadius: '4px'}} />
-                    <label style={{display: 'flex', alignItems: 'center', gap: '4px'}}>
-                        <input type="checkbox" checked={this.state.hackatimeEnabled} disabled={!this.state.hackatimeApiKey || this.props.projectId === null || this.props.projectId === undefined} onChange={this.handleHackatimeToggle} /> Track this project
-                    </label>
-                    <span style={{color: '#53616d'}}>{this.state.hackatimeStatus} API key stays in this browser.</span>
-                </div>
                 <DroppableBlocks
                     componentRef={this.setBlocks}
                     onDrop={this.handleDrop}

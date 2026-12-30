@@ -499,6 +499,62 @@ Header.propTypes = {
     children: PropTypes.node
 };
 
+class HackatimeSettings extends React.Component {
+    constructor (props) {
+        super(props);
+        this.state = {
+            apiKey: localStorage.getItem('pm:hackatime:apiKey') || '',
+            enabled: localStorage.getItem('pm:hackatime:enabled') === 'true'
+        };
+        this.handleKeyChange = this.handleKeyChange.bind(this);
+        this.handleToggle = this.handleToggle.bind(this);
+    }
+
+    notifyTracker (apiKey, enabled) {
+        window.dispatchEvent(new CustomEvent('pm:hackatime-settings-change', {
+            detail: {apiKey, enabled}
+        }));
+    }
+
+    handleKeyChange (event) {
+        const apiKey = event.target.value;
+        localStorage.setItem('pm:hackatime:apiKey', apiKey);
+        const enabled = Boolean(apiKey && this.state.enabled);
+        this.setState({apiKey, enabled});
+        this.notifyTracker(apiKey, enabled);
+    }
+
+    handleToggle (event) {
+        const enabled = Boolean(event.target.checked && this.state.apiKey);
+        localStorage.setItem('pm:hackatime:enabled', enabled ? 'true' : 'false');
+        this.setState({enabled});
+        this.notifyTracker(this.state.apiKey, enabled);
+    }
+
+    render () {
+        return (
+            <div className={styles.setting}>
+                <div className={styles.label}>Hackatime</div>
+                <div className={styles.detail}>
+                    <label>
+                        API key
+                        <input type="password" value={this.state.apiKey}
+                            onChange={this.handleKeyChange}
+                            placeholder="Hackatime API key"
+                            style={{display: 'block', width: '100%', boxSizing: 'border-box'}} />
+                    </label>
+                    <label style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px'}}>
+                        <input type="checkbox" checked={this.state.enabled}
+                            disabled={!this.state.apiKey} onChange={this.handleToggle} />
+                        Track coding activity
+                    </label>
+                    <p>Tracks block additions and deletions in the currently open saved project. Your API key is stored in this browser.</p>
+                </div>
+            </div>
+        );
+    }
+}
+
 const SettingsModalComponent = props => (
     <Modal
         className={styles.modalContent}
@@ -611,6 +667,7 @@ const SettingsModalComponent = props => (
                     onChange={props.onInterpolationChange}
                 />
             </details>
+            <HackatimeSettings />
         </Box>
     </Modal>
 );
